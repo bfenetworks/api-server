@@ -25,7 +25,7 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 | - | - | - | - | - |
-| `name` | string | 实例池的完整名字 | 格式为`{product_name}.{instance_pool_name}` | 必填；长度≥2字符；产品线名字必须与URL中`product_name`相同 |
+| `name` | string | 实例池的完整名字 | 格式为`{product_name}.{instance_pool_name}` | 必填；长度≥2字符；必须以`{product_name}.`为前缀，且前缀后须含实例池名 |
 | `instances` | []object | 实例列表 | - | 必填；至少1个元素；元素类型见下表 |
 
 `instances`元素结构：
@@ -34,7 +34,7 @@
 | - | - | - | - | - |
 | `hostname` | string | Y | 实例所在的主机名；没有主机名时可填写主机的IP地址 | 必填；长度≥2字符 |
 | `ip` | string | Y | 实例的IP地址 | 必填；必须为合法IP地址 |
-| `weight` | int | Y | 实例的权重 | 取值范围[0,100] |
+| `weight` | int | Y | 实例的权重 | 必填；取值范围[0,100] |
 | `ports` | map[string]int | Y | 实例上的端口，每个端口有一个名字 | 必填；至少1个端口；每个实例必须有名为`Default`的默认端口 |
 | `tags` | map[string]string | Y | 实例上的标签，每个标签是一个key/value对，value必须是字符串 | 必填；至少1个标签 |
 

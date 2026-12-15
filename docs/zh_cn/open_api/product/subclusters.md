@@ -16,9 +16,9 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 | - | - | - | - | - |
-| `name` | string | 子集群名字 | 一个产品线内子集群名字唯一 | 必填；长度≥2字符 |
-| `instance_pool` | string | 子集群关联的实例池 | - | 必填；长度≥2字符；必须是实例池的完整名字：`{product_name}.{instance_pool_name}` |
-| `description` | string | 子集群描述信息 | - | 可选；长度≥2字符 |
+| `name` | string | 子集群名字 | 一个产品线内子集群名字唯一 | 必填；长度≥2字符；一个产品线内唯一 |
+| `instance_pool` | string | 子集群关联的实例池 | - | 必填；长度≥2字符；必须引用已存在的实例池；必须是实例池的完整名字：`{product_name}.{instance_pool_name}` |
+| `description` | string | 子集群描述信息 | - | 可选；非空时长度≥2字符 |
 | `ready` | bool | 子集群是否就绪 | - | 只读；只有已就绪的子集群可以被挂载到集群，准备接入流量 |
 | `product_name` | string | 子集群所属的产品线名字 | - | 只读 |
 
@@ -45,9 +45,9 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| name | string | 子集群名字 | Y | 一个产品线内子集群名字唯一 | 必填；长度≥2字符 |
-| instance_pool | string | 子集群关联的实例池 | Y | 必须是实例池的完整名字：`{product_name}.{instance_pool_name}` | 必填；长度≥2字符 |
-| description | string | 子集群描述信息 | N | - | 可选；长度≥2字符 |
+| name | string | 子集群名字 | Y | 一个产品线内子集群名字唯一 | 必填；长度≥2字符；一个产品线内唯一 |
+| instance_pool | string | 子集群关联的实例池 | Y | 必须是实例池的完整名字：`{product_name}.{instance_pool_name}` | 必填；长度≥2字符；必须引用已存在的实例池 |
+| description | string | 子集群描述信息 | N | - | 可选；非空时长度≥2字符 |
 
 **HTTP BODY参数示例**
 
@@ -182,7 +182,7 @@ Data为数组，元素字段同数据模型。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| description | string | 子集群描述信息 | N | - | 可选；长度≥2字符 |
+| description | string | 子集群描述信息 | N | - | 可选；非空时长度≥2字符 |
 
 **HTTP BODY参数示例**
 

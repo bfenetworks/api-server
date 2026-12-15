@@ -83,9 +83,9 @@ BFE的转发规则分为两张表：
 
 | 字段 | 类型 | 必填 | 说明 | 合法性条件 |
 | - | - | - | - | - |
-| `host_names` | []string | N | 域名列表 | 支持泛域名匹配，如`*.abc.com` |
-| `paths` | []string | N | 路径列表 | 支持前缀匹配，如`/path1*` |
-| `cluster_name` | string | Y | 目标集群 | 必填；如果是跳转到高级规则，使用`GO_TO_ADVANCED_RULES`关键字；必须引用已就绪的集群 |
+| `host_names` | []string | N | 域名列表 | 可选；支持泛域名匹配，如`*.abc.com` |
+| `paths` | []string | N | 路径列表 | 可选；支持前缀匹配，如`/path1*` |
+| `cluster_name` | string | Y | 目标集群 | 必填；非空；取值为`GO_TO_ADVANCED_RULES`或已就绪的集群名 |
 | `description` | string | N | 描述 | - |
 
 **高级转发规则（AdvanceRouteRule）**
@@ -95,7 +95,7 @@ BFE的转发规则分为两张表：
 | `name` | string | N | 规则名字 | - |
 | `description` | string | N | 描述 | - |
 | `expression` | string | Y | 条件表达式 | 必填；非空；须为合法的BFE条件表达式 |
-| `cluster_name` | string | Y | 目标集群 | 必填；必须引用已就绪的集群 |
+| `cluster_name` | string | Y | 目标集群 | 必填；非空；必须引用已就绪的集群 |
 
 **约束**
 
@@ -124,8 +124,8 @@ BFE的转发规则分为两张表：
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| basic_forward_rules | []object | 基础规则列表 | N | - | 每个元素类型为BasicRouteRule |
-| forward_rules | []object | 高级规则列表 | N | 如果存在，最后一条规则的表达式必须是default_t() | 每个元素类型为AdvanceRouteRule |
+| basic_forward_rules | []object | 基础规则列表 | N | - | 元素类型为BasicRouteRule；元素不能为null |
+| forward_rules | []object | 高级规则列表 | N | 如果存在，最后一条规则的表达式必须是default_t() | 元素类型为AdvanceRouteRule；元素不能为null |
 
 **HTTP BODY参数示例**
 

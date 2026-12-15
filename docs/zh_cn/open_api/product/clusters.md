@@ -55,12 +55,12 @@
 
 | 字段 | 类型 | 必填 | 说明 | 合法性条件 |
 | - | - | - | - | - |
-| `name` | string | Y | 集群名 | 必填；必须全局唯一 |
+| `name` | string | Y | 集群名 | 必填；非空；必须全局唯一；创建后不可修改 |
 | `description` | string | N | 集群描述信息 | - |
 | `basic` | object | Y | 基本参数 | 必填；类型见[Basic](#basic) |
 | `sticky_sessions` | object | Y | 会话保持 | 必填；类型见[StickySessions](#stickysessions) |
 | `sub_clusters` | []string | Y | 集群中挂载的子集群 | 必填；至少1个元素；子集群必须已就绪（ready=true）且未被其他集群挂载 |
-| `scheduler` | object | Y | 流量调度配置 | 必填；具体说明见[内网调度](traffic.md) |
+| `scheduler` | object | Y | 流量调度配置 | 必填；比例取值0-100；每个BFE集群的分流目标比例之和必须为100；具体说明见[内网调度](traffic.md) |
 | `passive_health_check` | object | Y | 被动健康检查 | 必填；类型见[PassiveHealthCheck](#passivehealthcheck) |
 
 **Basic**
@@ -363,7 +363,7 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| sub_clusters | []string | 子集群名字列表 | Y | - | 必填；至少1个元素 |
+| sub_clusters | []string | 子集群名字列表 | Y | - | 必填；至少1个元素；子集群必须已就绪（ready=true）且未被其他集群挂载 |
 
 **HTTP BODY参数示例**
 
