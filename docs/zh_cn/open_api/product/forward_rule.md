@@ -70,7 +70,7 @@ BFE的转发规则分为两张表:
     - [条件:domain1，目标集群:GO_TO_ADVANCED_RULES]
 - 高级表中配置规则:
     - [条件:req_host_in("www.xyz.com") && req_cookie_value_in("key1", "value1", false)，目标集群:clusterB]
-    - [条件:req_host_in("www.xyz.com"), false)，目标集群:clusterA] 
+    - [条件:req_host_in("www.xyz.com")，目标集群:clusterA] 
     
 配置解释:
 - 基础规则表中，匹配domain1，GO_TO_ADVANCED_RULES会将流程直接转到高级转发 规则表，进一步匹配
@@ -193,3 +193,30 @@ BFE的转发规则分为两张表:
 
 ### 返回数据(Data内容)	
 同更新转发规则
+
+## 4 校验条件表达式
+
+### 基本信息
+| 项目  | 值  | 说明 | 
+| - | - | - |
+| 端点  | /expression/verify | |
+| method | PATCH | |
+| 含义 | 校验高级转发表的条件表达式是否合法 ||
+
+### 输入参数
+
+#### Body 参数
+| 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
+| - | -  | - | - | - | 
+| expression | string | 条件表达式 | Y | - |
+
+#### Body 请求示例
+```
+{
+    "expression": "req_host_in(\"b.com\")"
+}
+```
+
+### 返回数据(Data内容)
+- 表达式合法时，Data为null
+- 表达式非法时，调用失败，返回码为非200

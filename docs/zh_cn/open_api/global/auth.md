@@ -35,15 +35,17 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 | 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
 | - | -  | - | - | - |
 | user_name | string | 用户名 |  Y |  |
-| password | string | 用户密码 |  Y | 必填 |
+| password | string | 用户密码 |  Y | 当type为normal时必填 |
 | is_admin | bool | 是否是系统管理员 |  Y | 如果是，就是有 System 的权限，不然就是 Product的权限  |
+| type | string | 用户类型 |  N | 取值 jwt/normal，默认 normal |
 
 #### HTTP BODY中参数示例
 ```
 {
 	"user_name": "user_demo",
 	"password": "password@baidu.com",
-	"is_admin": true
+	"is_admin": true,
+	"type": "normal"
 }
 ```
 
@@ -140,7 +142,42 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 ```
 
 
-## 1.5 设置用户是否具有管理员权限
+## 1.5 获取用户详情
+
+### 基本信息
+
+| 项目  | 值  | 说明 | 
+| - | - | - |
+| 含义	| 获取单个用户信息 ||
+| 端点 | /auth/users/{user_name} | |
+| 版本	| v1 ||
+| 动作	| GET | - |
+
+### 输入参数
+#### URL 参数
+| 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
+| - | -  | - | - | - |
+| user_name | string | 用户名 |  Y | - |
+
+### 返回数据(Data内容)
+| 参数名 | 类型 |参数含义 |  补充描述 |
+| - | -  | - | - |
+| user_name | string | 用户名 | |
+| is_admin | bool | 是否为系统管理员 | |
+| products | []string | 有权限的产品线列表 | |
+
+#### 成功返回数据示例
+
+```
+{
+    "user_name": "user_demo",
+    "is_admin": false,
+    "products": ["product_demo"]
+}
+```
+
+
+## 1.6 设置用户是否具有管理员权限
 
 ### 基本信息
 
@@ -173,7 +210,7 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 无
 
 
-## 1.6 为用户增加某个产品线的授权
+## 1.7 为用户增加某个产品线的授权
 
 ### 基本信息
 | 项目  | 值  | 说明 | 
@@ -193,7 +230,7 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 ### 返回数据(Data内容)
 无
 
-## 1.7 对用户取消某个产品线的授权
+## 1.8 对用户取消某个产品线的授权
 
 ### 基本信息
 | 项目  | 值  | 说明 | 
@@ -214,7 +251,7 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 无
 
 
-## 1.8 获取对指定产品线有权限的用户列表
+## 1.9 获取对指定产品线有权限的用户列表
 
 ### 基本信息
 | 项目  | 值  | 说明 | 
@@ -229,6 +266,7 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 | 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
 | - | -  | - | - | - |
 | product_name | string | 产品线名 |  Y | - |
+| type | string | 用户类型 |  N | 取值 jwt/normal |
 
 ### 返回数据(Data内容)
 
@@ -328,8 +366,8 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 | 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
 | - | -  | - | - | - |
 | name | string | token名字 |  Y |  name必须全局唯一 |
-| scope | string | scope |  Y | 只能指定一个scope  |
-| product_name | string | 产品线名 |  Y | 如果scope 为 Product，必须且只能绑定一个产品线 |
+| scope | string | scope |  Y | 只能指定一个scope，取值 System/Product/Support  |
+| product_name | string | 产品线名 |  N | 如果scope 为 Product，必须且只能绑定一个产品线 |
 
 #### HTTP BODY中参数示例
 ```
@@ -467,8 +505,9 @@ API请求时需要将 会话密钥 放入Header 的 "Authorization"头 中，当
 [
     {
         "name": "token_demo",
+        "product_name": "product_demo",
         "token": "Xim4h3tR_Gp7o4h",
-        "scope": "Proudct"
+        "scope": "Product"
     }
 ]
 ```

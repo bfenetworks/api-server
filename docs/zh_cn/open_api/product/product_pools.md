@@ -23,8 +23,8 @@
 | instances[].hostname| string | 实例所在的主机名 | Y |在没有主机名时，可以填写主机的IP地址|
 | instances[].ip| string |  实例的IP地址 | Y | |
 | instances[].weight| int | 实例的权重，数字范围[0,100] | Y | |
-| instances[].ports| string | 实例上的端口 | Y |  每个端口有一个名字 <br> 每个实例至少有一个默认端口，名字是Default |
-| instances[].tags| string | 实例上的标签 | N | 每个标签都是一个key/value对，value必须是字符串 |
+| instances[].ports| map[string]int | 实例上的端口 | Y |  每个端口有一个名字 <br> 每个实例至少有一个默认端口，名字是Default |
+| instances[].tags| map[string]string | 实例上的标签 | Y | 每个标签都是一个key/value对，value必须是字符串 |
 
 #### HTTP BODY中参数示例
 ```

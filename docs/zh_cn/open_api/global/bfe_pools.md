@@ -9,11 +9,6 @@
 
 ### 输入参数
 
-#### URI 参数
-| 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
-| - | -  | - | - | - | 
-| product_name | string | 产品线名字 | Y | - |
-
 #### Body参数
 | 参数名 | 类型 |参数含义 | 必填 | 补充描述 |
 | - | -  | - | - | - | 
@@ -23,7 +18,7 @@
 | instances[].ip| string |  实例的IP地址 | Y | |
 | instances[].weight| int | 实例的权重，数字范围[0,100] | Y | |
 | instances[].ports| string | 实例上的端口 | Y |  每个端口有一个名字 <br> 每个实例至少有一个默认端口，名字是Default |
-| instances[].tags| map[string]string | 实例上的标签 | N | 每个标签都是一个key/value对 |
+| instances[].tags| map[string]string | 实例上的标签 | Y | 每个标签都是一个key/value对 |
 
 #### HTTP BODY中参数示例
 ```

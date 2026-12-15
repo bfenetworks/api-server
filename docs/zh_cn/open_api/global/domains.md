@@ -80,7 +80,7 @@
 ### 基本信息
 | 项目  | 值  | 说明 | 
 | - | - | - |
-| 含义|	查看产品线的域名 ||
+| 含义|	查看域名是否被使用||
 | 端点|	/products/{product_name}/domains/{domain_name}/use-status ||
 | 动作|	GET | - |
 
