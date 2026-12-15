@@ -24,9 +24,10 @@ import (
 )
 
 type ServerConfig struct {
-	ServerPort          int `validate:"required,min=1"` // service port
-	MonitorPort         int // monitor port
-	GracefulTimeOutInMs int `validate:"required,min=1"` // time out setting for graceful shutdown
+	ServerPort          int    `validate:"required,min=1"` // service port
+	MonitorPort         int    // monitor port
+	GracefulTimeOutInMs int    `validate:"required,min=1"` // time out setting for graceful shutdown
+	BindAddress         string // listen address, "0.0.0.0" (all interfaces) when empty
 }
 
 type RunTimeConfig struct {
