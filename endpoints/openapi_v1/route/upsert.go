@@ -49,7 +49,7 @@ import (
 type AdvanceRouteRule struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
-	Expression  string `json:"expression" validate:"required,min=1"`
+	Expression  string `json:"expression" validate:"required,min=1,max=4096"`
 	ClusterName string `json:"cluster_name" validate:"required,min=1"`
 }
 

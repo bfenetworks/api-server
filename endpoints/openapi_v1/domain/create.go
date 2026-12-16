@@ -27,7 +27,7 @@ import (
 // CreateParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type CreateParam struct {
-	Name *string `json:"name" uri:"name" validate:"required,min=2"`
+	Name *string `json:"name" uri:"name" validate:"required,domain"`
 }
 
 // CreateRoute route

@@ -28,7 +28,7 @@ import (
 // UpdateParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type UpdateParam struct {
-	Name           *string `json:"name" uri:"name" validate:"min=2"`
+	Name           *string `json:"name" uri:"name" validate:"omitempty,scname"`
 	Description    *string `json:"description" uri:"description" validate:"omitempty,min=2"`
 	SubClusterName *string `uri:"sub_cluster_name" validate:"required,min=2"`
 }

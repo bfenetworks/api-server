@@ -35,7 +35,7 @@ var CreateEndpoint = &xreq.Endpoint{
 // CreateParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type CreateParam struct {
-	Name *string `json:"cert_name" validate:"required,min=2"`
+	Name *string `json:"cert_name" validate:"required,certname"`
 
 	Description *string `json:"description" validate:"required,min=2"`
 	IsDefault   *bool   `json:"is_default" validate:"required"`
@@ -44,7 +44,7 @@ type CreateParam struct {
 	CertFileContent *string `json:"cert_file_content" validate:"required,min=2"`
 	KeyFileName     *string `json:"key_file_name" validate:"required,min=2"`
 	KeyFileContent  *string `json:"key_file_content" validate:"required,min=2"`
-	ExpiredDate     *string `json:"expired_date" validate:"required,min=2"`
+	ExpiredDate     *string `json:"expired_date" validate:"required,expdate"`
 }
 
 // AUTO GEN BY ctrl, MODIFY AS U NEED

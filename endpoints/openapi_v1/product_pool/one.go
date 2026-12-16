@@ -34,10 +34,10 @@ type OneParam struct {
 // Instance Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type Instance struct {
-	Hostname string            `json:"hostname" uri:"hostname" validate:"required,min=2"`
+	Hostname string            `json:"hostname" uri:"hostname" validate:"required,hostname"`
 	IP       string            `json:"ip" uri:"ip" validate:"required,ip"`
 	Weight   int64             `json:"weight" uri:"weight" validate:"min=0,max=100"`
-	Ports    map[string]int    `json:"ports" uri:"ports" validate:"required,min=1"`
+	Ports    map[string]int    `json:"ports" uri:"ports" validate:"required,min=1,dive,keys,portname,endkeys,min=1,max=65535"`
 	Tags     map[string]string `json:"tags" uri:"tags" validate:"required,min=1"`
 }
 

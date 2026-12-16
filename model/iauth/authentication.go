@@ -19,6 +19,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"time"
+	"unicode"
 
 	"github.com/bfenetworks/api-server/lib"
 	"github.com/bfenetworks/api-server/lib/xerror"
@@ -476,7 +477,7 @@ func (m *AuthenticateManager) CreateToken(ctx context.Context, param *TokenParam
 
 func (m *AuthenticateManager) CreateUser(ctx context.Context, param *UserParam) (err error) {
 	if param.Password != nil {
-		if err = passwordCheck(*param.Password); err != nil {
+		if err = passwordCheck(*param.Name, *param.Password); err != nil {
 			return err
 		}
 	}
@@ -518,12 +519,30 @@ func (m *AuthenticateManager) DeleteUser(ctx context.Context, userName string) (
 	})
 }
 
-func passwordCheck(password string) error {
-	if len(password) < 6 {
-		return xerror.WrapParamErrorWithMsg("Password Lenght Must Bigger Than 6")
+func passwordCheck(userName string, password string) error {
+	// 与 docs/zh_cn/open_api/README.md 「公共参数类型」中的 Password 定义一致：
+	// 长度 8-72 字节，不含空白字符，不能等于 user_name 或其逆序
+	if len(password) < 8 || len(password) > 72 {
+		return xerror.WrapParamErrorWithMsg("Password Length Must Between 8 and 72 Bytes")
+	}
+	for _, r := range password {
+		if unicode.IsSpace(r) {
+			return xerror.WrapParamErrorWithMsg("Password Must Not Contain Whitespace")
+		}
+	}
+	if password == userName || password == reverseString(userName) {
+		return xerror.WrapParamErrorWithMsg("Password Must Not Equal UserName Or Its Reverse")
 	}
 
 	return nil
+}
+
+func reverseString(s string) string {
+	rs := []rune(s)
+	for i, j := 0, len(rs)-1; i < j; i, j = i+1, j-1 {
+		rs[i], rs[j] = rs[j], rs[i]
+	}
+	return string(rs)
 }
 
 type PasswordChangeData struct {
@@ -533,7 +552,7 @@ type PasswordChangeData struct {
 }
 
 func (m *AuthenticateManager) UpdateUserPassword(ctx context.Context, pcd *PasswordChangeData) (err error) {
-	if err = passwordCheck(pcd.Password); err != nil {
+	if err = passwordCheck(pcd.UserName, pcd.Password); err != nil {
 		return err
 	}
 

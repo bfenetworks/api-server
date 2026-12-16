@@ -26,7 +26,7 @@ import (
 // TokenNameParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type TokenNameParam struct {
-	TokenName *string `json:"token_name" uri:"token_name" validate:"required,min=1"`
+	TokenName *string `json:"token_name" uri:"token_name" validate:"required,tname"`
 }
 
 // TokenDestroyRoute route

@@ -27,7 +27,7 @@ import (
 // BFEClusterCreateParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type BFEClusterCreateParam struct {
-	Name *string `json:"name" uri:"name" validate:"required,min=1"`
+	Name *string `json:"name" uri:"name" validate:"required,cname"`
 	Pool *string `json:"pool" uri:"pool" validate:"required,min=1"`
 }
 

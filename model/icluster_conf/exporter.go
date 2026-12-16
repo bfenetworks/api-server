@@ -19,6 +19,7 @@ import (
 
 	"github.com/bfenetworks/api-server/lib"
 	"github.com/bfenetworks/api-server/lib/xerror"
+	"github.com/bfenetworks/api-server/model/ibasic"
 	"github.com/bfenetworks/api-server/model/iversion_control"
 	"github.com/bfenetworks/bfe/bfe_config/bfe_cluster_conf/cluster_table_conf"
 	"github.com/bfenetworks/bfe/bfe_config/bfe_cluster_conf/gslb_conf"
@@ -156,6 +157,15 @@ func (rm *ClusterManager) gslbConfGenerator(bfeClusterName string) func(ctx cont
 }
 
 func (rm *ClusterManager) ExportGSLB(ctx context.Context, lastVersion, bfeClusterName string) (*GSLBConf, error) {
+	// 目标BFE集群必须存在
+	bfeClusters, err := rm.bfeClusterStorager.FetchBFEClusters(ctx, &ibasic.BFEClusterFilter{Name: &bfeClusterName})
+	if err != nil {
+		return nil, err
+	}
+	if len(bfeClusters) == 0 {
+		return nil, xerror.WrapParamErrorWithMsg("BFECluster %s Not Exist", bfeClusterName)
+	}
+
 	topic := ConfigTopicGSLB + "." + bfeClusterName
 	ed, err := rm.versionControlManager.ExportConfig(ctx, topic, rm.gslbConfGenerator(bfeClusterName))
 	if err != nil {

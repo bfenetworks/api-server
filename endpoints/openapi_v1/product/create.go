@@ -38,11 +38,11 @@ var ProductCreateEndpoint = &xreq.Endpoint{
 // ProductCreateParam Param
 // Auto Gen By ctrl, Modify as U Need
 type ProductCreateParam struct {
-	Name              string   `json:"name" validate:"required,min=2"`
+	Name              string   `json:"name" validate:"required,pname"`
 	Description       string   `json:"description"`
-	MailList          []string `json:"mail_list"`
+	MailList          []string `json:"mail_list" validate:"omitempty,dive,email"`
 	PhoneList         []string `json:"phone_list"`
-	ContactPersonList []string `json:"contact_person_list"`
+	ContactPersonList []string `json:"contact_person_list" validate:"omitempty,dive,email"`
 }
 
 // ProductCreateAction add one

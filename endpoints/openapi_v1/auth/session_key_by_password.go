@@ -25,7 +25,7 @@ import (
 // UserNamePasswordParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type UserNamePasswordParam struct {
-	UserName *string `json:"user_name" uri:"user_name" validate:"required,min=1"`
+	UserName *string `json:"user_name" uri:"user_name" validate:"required,username"`
 	Password *string `json:"password" uri:"password" validate:"required,min=1"`
 }
 

@@ -16,6 +16,7 @@ package auth
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/bfenetworks/api-server/lib/xerror"
 	"github.com/bfenetworks/api-server/lib/xreq"
@@ -34,9 +35,16 @@ var TokenCreateEndpoint = &xreq.Endpoint{
 }
 
 type TokenCreateParam struct {
-	Name        *string `json:"name" uri:"name" validate:"required,min=1"`
+	Name        *string `json:"name" uri:"name" validate:"required,tname"`
 	Scope       *string `json:"scope" validate:"oneof=System Product Support"`
 	ProductName *string `json:"product_name" validate:""`
+}
+
+// reservedTokenNames 创建Token时禁止使用的保留名
+var reservedTokenNames = map[string]bool{
+	"admin":   true,
+	"system":  true,
+	"default": true,
 }
 
 // AUTO GEN BY ctrl, MODIFY AS U NEED
@@ -45,6 +53,10 @@ func newTokenCreateParam(req *http.Request) (*TokenCreateParam, error) {
 	err := xreq.BindJSON(req, param)
 	if err != nil {
 		return param, err
+	}
+
+	if reservedTokenNames[strings.ToLower(*param.Name)] {
+		return nil, xerror.WrapParamErrorWithMsg("Token Name %s Is Reserved", *param.Name)
 	}
 
 	if *param.Scope == iauth.ScopeProduct && param.ProductName == nil {

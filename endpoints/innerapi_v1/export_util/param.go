@@ -17,6 +17,7 @@ package export_util
 import (
 	"net/http"
 
+	"github.com/bfenetworks/api-server/lib/xerror"
 	"github.com/bfenetworks/api-server/lib/xreq"
 )
 
@@ -24,12 +25,15 @@ type ExportParam struct {
 	Version string `form:"version"`
 }
 
-// AUTO GEN BY ctrl, MODIFY AS U NEED
 func NewExportFromReq(req *http.Request) (*ExportParam, error) {
 	param := &ExportParam{}
 	err := xreq.BindForm(req, param)
 	if err != nil {
 		return nil, err
+	}
+
+	if param.Version != "" && !xreq.IsValidExportVersion(param.Version) {
+		return nil, xerror.WrapParamErrorWithMsg("Illegal Version %s, Want YYYYMMDDHHMMSS", param.Version)
 	}
 
 	return param, err

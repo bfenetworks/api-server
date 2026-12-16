@@ -35,7 +35,7 @@ var UserUpdateIsAdminEndpoint = &xreq.Endpoint{
 // UserUpdateIsAdminParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type UserUpdateIsAdminParam struct {
-	UserName *string `uri:"user_name" validate:"required,min=1"`
+	UserName *string `uri:"user_name" validate:"required,username"`
 	IsAdmin  bool    `json:"is_admin"`
 }
 
