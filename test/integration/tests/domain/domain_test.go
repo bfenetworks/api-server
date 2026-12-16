@@ -65,7 +65,7 @@ func TestDomainWildcardCover(t *testing.T) {
 	})
 	testutil.AssertSuccess(t, resp)
 
-	// covered host -> model error
+	// covered host -> model error；回读零变更
 	covered := "x." + wildcard[2:]
 	resp = client.Post(t, "/open-api/v1/products/"+product+"/domains", map[string]interface{}{
 		"name": covered,
@@ -73,6 +73,8 @@ func TestDomainWildcardCover(t *testing.T) {
 	if resp.ErrNum == 200 {
 		t.Fatalf("want wildcard cover rejection, got %s", resp)
 	}
+	resp = client.Get(t, "/open-api/v1/products/"+product+"/domains")
+	testutil.AssertListLen(t, resp, 1)
 
 	// deeper level not covered -> ok
 	deeper := "a.b." + wildcard[2:]

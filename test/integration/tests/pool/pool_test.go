@@ -40,12 +40,14 @@ func TestBFEPoolLifecycle(t *testing.T) {
 	testutil.AssertSuccess(t, resp)
 	testutil.AssertDataFieldEquals(t, resp, "name", name)
 
-	// duplicate -> 555
+	// duplicate -> 555；回读零变更
 	resp = client.Post(t, "/open-api/v1/bfe-pools", map[string]interface{}{
 		"name":      name,
 		"instances": []map[string]interface{}{demoInstance()},
 	})
 	testutil.AssertErrCode(t, resp, 555)
+	resp = client.Get(t, "/open-api/v1/bfe-pools/"+name)
+	testutil.AssertSuccess(t, resp)
 
 	// name without BFE. prefix -> 422
 	resp = client.Post(t, "/open-api/v1/bfe-pools", map[string]interface{}{
@@ -126,4 +128,37 @@ func createProduct(t *testing.T, name string) {
 		"contact_person_list": []string{"manager@bfenetwork.com"},
 	})
 	testutil.AssertSuccess(t, resp)
+}
+
+func TestProductPoolDeleteReferenced(t *testing.T) {
+	product := testutil.UniqueName("product")
+	createProduct(t, product)
+	pool := createPoolFull(t, product)
+
+	// 子集群引用该实例池
+	sub := testutil.UniqueName("sub")
+	resp := client.Post(t, "/open-api/v1/products/"+product+"/sub-clusters", map[string]interface{}{
+		"name":          sub,
+		"instance_pool": pool,
+	})
+	testutil.AssertSuccess(t, resp)
+
+	// 删除被引用的实例池 -> 失败，且回读仍存在
+	resp = client.Delete(t, "/open-api/v1/products/"+product+"/instance-pools/"+pool)
+	if resp.ErrNum == 200 {
+		t.Fatalf("want delete referenced pool fail, got %s", resp)
+	}
+	resp = client.Get(t, "/open-api/v1/products/"+product+"/instance-pools/"+pool)
+	testutil.AssertSuccess(t, resp)
+}
+
+func createPoolFull(t *testing.T, product string) string {
+	t.Helper()
+	name := product + "." + testutil.RandomString(6)
+	resp := client.Post(t, "/open-api/v1/products/"+product+"/instance-pools", map[string]interface{}{
+		"name":      name,
+		"instances": []map[string]interface{}{demoInstance()},
+	})
+	testutil.AssertSuccess(t, resp)
+	return name
 }

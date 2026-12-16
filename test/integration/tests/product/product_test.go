@@ -15,6 +15,8 @@
 package product
 
 import (
+	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/bfenetworks/api-server/test/integration/testutil"
@@ -34,9 +36,11 @@ func TestProductLifecycle(t *testing.T) {
 	testutil.AssertDataFieldEquals(t, resp, "name", name)
 	testutil.AssertDataFieldEquals(t, resp, "description", "integration test product")
 
-	// duplicate -> 555
+	// duplicate -> 555；回读零变更
 	resp = client.Post(t, "/open-api/v1/products", map[string]interface{}{"name": name})
 	testutil.AssertErrCode(t, resp, 555)
+	resp = client.Get(t, "/open-api/v1/products/"+name)
+	testutil.AssertDataFieldEquals(t, resp, "description", "integration test product")
 
 	// list (build-in BFE excluded)
 	resp = client.Get(t, "/open-api/v1/products")
@@ -47,12 +51,21 @@ func TestProductLifecycle(t *testing.T) {
 	resp = client.Get(t, "/open-api/v1/products/"+name)
 	testutil.AssertSuccess(t, resp)
 
-	// update
+	// update：部分更新语义，省略字段保持原值
 	resp = client.Patch(t, "/open-api/v1/products/"+name, map[string]interface{}{
 		"description": "updated",
 	})
 	testutil.AssertSuccess(t, resp)
 	testutil.AssertDataFieldEquals(t, resp, "description", "updated")
+	resp = client.Get(t, "/open-api/v1/products/"+name)
+	var got map[string]interface{}
+	if err := json.Unmarshal(resp.Data, &got); err != nil {
+		t.Fatalf("unmarshal product failed: %v", err)
+	}
+	if fmt.Sprintf("%v", got["mail_list"]) != "[op@bfenetwork.com]" ||
+		fmt.Sprintf("%v", got["phone_list"]) != "[13512341234]" {
+		t.Fatalf("omitted fields must keep original value, got %v", got)
+	}
 
 	// delete
 	resp = client.Delete(t, "/open-api/v1/products/"+name)

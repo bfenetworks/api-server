@@ -52,12 +52,17 @@ func TestCertificateLifecycle(t *testing.T) {
 	testutil.AssertSuccess(t, resp)
 	testutil.AssertListLen(t, resp, 1)
 
-	// invalid cert content -> failure (non-200)
+	// invalid cert content -> failure (non-200)；回读零变更
+	before, _ := client.Get(t, "/open-api/v1/certificates"), 0
 	bad := certBody(testutil.UniqueName("cert"), false)
 	bad["cert_file_content"] = "not a pem"
 	resp = client.Post(t, "/open-api/v1/certificates", bad)
 	if resp.ErrNum == 200 {
 		t.Fatalf("want failure for invalid cert content, got %s", resp)
+	}
+	after := client.Get(t, "/open-api/v1/certificates")
+	if string(before.Data) != string(after.Data) {
+		t.Fatalf("cert list changed after rejected create: %s -> %s", before.Data, after.Data)
 	}
 
 	// second cert, set as default: old default becomes non-default
@@ -71,11 +76,13 @@ func TestCertificateLifecycle(t *testing.T) {
 	resp = client.Get(t, "/open-api/v1/certificates")
 	testutil.AssertListLen(t, resp, 2)
 
-	// delete default -> rejected
+	// delete default -> rejected；回读仍存在且仍为默认
 	resp = client.Delete(t, "/open-api/v1/certificates/"+name2)
 	if resp.ErrNum == 200 {
 		t.Fatalf("want default cert delete rejected, got %s", resp)
 	}
+	resp = client.Get(t, "/open-api/v1/certificates")
+	testutil.AssertListLen(t, resp, 2)
 
 	// delete non-default
 	resp = client.Delete(t, "/open-api/v1/certificates/"+name)

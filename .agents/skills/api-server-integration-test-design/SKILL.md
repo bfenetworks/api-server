@@ -25,9 +25,9 @@ description: 在 api-server 仓库编写、补全或评审集成测试例时使�
 ### 1. 更新语义矩阵：全量替换 vs 部分更新 vs "PATCH 需携带"
 
 - api-server 各资源更新语义不一致，必须逐资源按合同确认：
-  - **产品线 PATCH = 全量替换**（合同要求携带完整信息）：创建时设置全部联系字段 → PATCH 只改 description → GET 断言**未提交的 mail_list/phone_list 等被替换为提交值**（而不是保留原值）。
-  - **实例池 PATCH = 全量替换**：只提交部分实例会导致整体替换，断言未提交实例消失。
-  - **子集群 PATCH 需携带 `name`**（当前校验对省略也报 422）——这本身是合同外行为，用例按现状断言并在合同中标注。
+  - **产品线 PATCH = 部分更新**（DAO nil-skip）：创建时设置全部联系字段 → PATCH 只提交 description → GET 断言**未提交的 mail_list/phone_list/contact_person_list 保持原值**。
+  - **实例池 PATCH = 全量替换**：`instances` 必填（min=1），整体替换实例列表，断言未提交的实例消失。
+  - **子集群 PATCH 需携带 `name`**（当前校验对省略也报 422）——这本身是历史遗留行为，用例按现状断言并在合同中标注。
 - "省略 vs 显式空"对照：对支持清空的字段，显式传空值应清空，语义以合同为准。
 
 ### 2. 4xx 拒绝路径的「回读零变更」断言
@@ -74,7 +74,7 @@ description: 在 api-server 仓库编写、补全或评审集成测试例时使�
 - 登录成功返回 session_key；错误密码 401；销毁 session key 后原 key 再认证 401。
 - 重置密码后旧密码失效；新密码违反契约（过短/含空白/等于用户名或逆序）→ 422。
 - 保留名：创建用户 `admin`/`root`/`system`、创建 Token `admin`/`system`/`default` → 422。
-- Scope 矩阵：`Support` scope 仅导出类接口放行，管理接口 402；非管理员访问未授权产品线资源 402（Feature Access Deny / Product Access Deny）。
+- Scope 矩阵：`Support` scope 仅导出类接口放行，管理接口 402；非管理员访问未授权产品线资源 402（Feature Access Deny / Product Access Deny）。注：集成测试以 `SkipTokenValidate=true` 运行，402 路径由仓库内单测覆盖（`model/iauth/authorization_test.go`）。
 
 ### 8. 并发与多实例协调（已知盲区，按需落盘）
 

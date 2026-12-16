@@ -102,11 +102,16 @@ func TestResetPasswordNewPolicy(t *testing.T) {
 	})
 	testutil.AssertSuccess(t, resp)
 
-	// 新密码过短 -> 422
+	// 新密码过短 -> 422；拒绝后旧密码仍有效
 	resp = client.Patch(t, "/open-api/v1/auth/users/"+user+"/passwd", map[string]interface{}{
 		"password": "short",
 	})
 	testutil.AssertErrCode(t, resp, 422)
+	resp = client.Post(t, "/open-api/v1/auth/session-keys", map[string]interface{}{
+		"user_name": user,
+		"password":  "password123",
+	})
+	testutil.AssertSuccess(t, resp)
 
 	// 新密码与用户名为逆序 -> 422
 	resp = client.Patch(t, "/open-api/v1/auth/users/"+user+"/passwd", map[string]interface{}{

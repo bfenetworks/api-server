@@ -25,7 +25,35 @@ import (
 )
 
 func TestServerDataConfExport(t *testing.T) {
-	resp := client.Get(t, "/inner-api/v1/configs/tls_conf/server_data_conf")
+	_, cluster := seedClusterChain(t)
+
+	// 导出仅覆盖拥有域名的产品线：先注册域名，再追加 GO_TO_ADVANCED_RULES 基础规则
+	product := productOfCluster(cluster)
+	domain := testutil.UniqueName("adv") + ".example.com"
+	resp := client.Post(t, "/open-api/v1/products/"+product+"/domains", map[string]interface{}{
+		"name": domain,
+	})
+	testutil.AssertSuccess(t, resp)
+
+	resp = client.Patch(t, "/open-api/v1/products/"+product+"/routes", map[string]interface{}{
+		"basic_forward_rules": []map[string]interface{}{
+			{
+				"host_names":   []string{domain},
+				"paths":        []string{"/x"},
+				"cluster_name": "GO_TO_ADVANCED_RULES",
+			},
+		},
+		"forward_rules": []map[string]interface{}{
+			{
+				"name":         "default",
+				"expression":   "default_t()",
+				"cluster_name": cluster,
+			},
+		},
+	})
+	testutil.AssertSuccess(t, resp)
+
+	resp = client.Get(t, "/inner-api/v1/configs/tls_conf/server_data_conf")
 	testutil.AssertSuccess(t, resp)
 
 	var data map[string]interface{}
@@ -36,6 +64,33 @@ func TestServerDataConfExport(t *testing.T) {
 		if _, ok := data[key]; !ok {
 			t.Fatalf("want %s in export data, got keys %v", key, data)
 		}
+	}
+
+	// 映射断言：GO_TO_ADVANCED_RULES 导出为 ADVANCED_MODE；保留集群不导出集群配置
+	routeTable, _ := data["RouteTable"].(map[string]interface{})
+	basicRule, _ := routeTable["BasicRule"].(map[string]interface{})
+	foundAdvanced := false
+	for _, rules := range basicRule {
+		for _, item := range rules.([]interface{}) {
+			rule, _ := item.(map[string]interface{})
+			if rule["ClusterName"] == "ADVANCED_MODE" {
+				foundAdvanced = true
+			}
+		}
+	}
+	if !foundAdvanced {
+		t.Fatalf("want GO_TO_ADVANCED_RULES exported as ADVANCED_MODE, got %v", routeTable)
+	}
+	clusterConf, _ := data["ClusterConf"].(map[string]interface{})
+	conf, _ := clusterConf["Config"].(map[string]interface{})
+	if _, ok := conf[cluster]; !ok {
+		t.Fatalf("want cluster %s in ClusterConf.Config, got %v", cluster, conf)
+	}
+	if _, ok := conf["GSLB_BLACKHOLE"]; ok {
+		t.Fatal("GSLB_BLACKHOLE must not be exported in ClusterConf")
+	}
+	if _, ok := conf["ADVANCED_MODE"]; ok {
+		t.Fatal("ADVANCED_MODE must not be exported in ClusterConf")
 	}
 }
 
@@ -63,6 +118,24 @@ func TestClusterTableExportAndIncrementalSync(t *testing.T) {
 	testutil.AssertSuccess(t, resp)
 	if len(resp.Data) != 0 && string(resp.Data) != "null" {
 		t.Fatalf("want empty Data for unchanged config, got %s", resp.Data)
+	}
+
+	// 结构与保留名断言：后端实例字段完整；GSLB_BLACKHOLE 不导出后端
+	config, _ := data["Config"].(map[string]interface{})
+	if _, ok := config["GSLB_BLACKHOLE"]; ok {
+		t.Fatal("GSLB_BLACKHOLE must not be exported in cluster_table")
+	}
+	for cname, subMap := range config {
+		for sname, backends := range subMap.(map[string]interface{}) {
+			for _, b := range backends.([]interface{}) {
+				backend, _ := b.(map[string]interface{})
+				for _, field := range []string{"Name", "Addr", "Port", "Weight"} {
+					if _, ok := backend[field]; !ok {
+						t.Fatalf("backend field %s missing in %s/%s: %v", field, cname, sname, backend)
+					}
+				}
+			}
+		}
 	}
 }
 
@@ -136,6 +209,16 @@ func TestExtraFilesExport(t *testing.T) {
 	resp := client.Get(t, "/inner-api/v1/configs/extra_files/nothing.data")
 	testutil.AssertErrCode(t, resp, 404)
 }
+
+// productOfCluster 由集群名反推产品线名（两者均为 UniqueName 生成，集群创建时记录）
+func productOfCluster(cluster string) string {
+	if v, ok := clusterProducts[cluster]; ok {
+		return v
+	}
+	panic("unknown cluster " + cluster)
+}
+
+var clusterProducts = map[string]string{}
 
 // allBFEClusters tracks BFE clusters created across tests in this package:
 // cluster create requires the scheduler to cover every BFE cluster in the system.
@@ -243,6 +326,7 @@ func seedClusterChain(t *testing.T) (string, string) {
 			},
 		},
 	})
+	clusterProducts[cluster] = product
 	return bfeCluster, cluster
 }
 

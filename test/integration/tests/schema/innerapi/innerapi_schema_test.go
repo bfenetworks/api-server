@@ -15,6 +15,8 @@
 package innerapi
 
 import (
+	"encoding/json"
+	"strings"
 	"testing"
 
 	"github.com/bfenetworks/api-server/test/integration/testutil"
@@ -196,6 +198,26 @@ func TestServerCertConfSchema(t *testing.T) {
 	resp := client.Get(t, "/inner-api/v1/configs/protocol/server_cert_conf")
 	testutil.AssertSuccess(t, resp)
 	testutil.AssertSchema(t, resp, ServerCertConfSchema)
+
+	// 映射断言：证书/私钥路径带 tls_conf_{version}/ 前缀
+	var certData map[string]interface{}
+	if err := json.Unmarshal(resp.Data, &certData); err != nil {
+		t.Fatalf("unmarshal cert conf failed: %v", err)
+	}
+	version, _ := certData["Version"].(string)
+	cfg, _ := certData["Config"].(map[string]interface{})
+	certConf, _ := cfg["CertConf"].(map[string]interface{})
+	if len(certConf) == 0 {
+		t.Fatal("want non-empty CertConf")
+	}
+	prefix := "tls_conf_" + version + "/"
+	for name, item := range certConf {
+		one, _ := item.(map[string]interface{})
+		if !strings.HasPrefix(one["ServerCertFile"].(string), prefix) ||
+			!strings.HasPrefix(one["ServerKeyFile"].(string), prefix) {
+			t.Fatalf("cert %s path want prefix %s, got %v", name, prefix, one)
+		}
+	}
 }
 
 func createProduct(t *testing.T, name string) {

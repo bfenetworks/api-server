@@ -99,6 +99,8 @@ go test -v -run TestProductLifecycle ./tests/product/
 
 ## 注意事项
 
+- **鉴权负向用例的已知限制**：集成测试以 `SkipTokenValidate=true` 运行（所有请求视为 System 管理员），因此 Feature/产品线级的 402 授权拒绝路径无法用本套件覆盖，需以仓库内单测（`endpoints/openapi_v1/*`、`model/iauth`）保障。
+
 - 测试用例揭示了若干与文档描述不同的真实行为，用例按实际行为断言：
   - 集群创建必须显式提供 `scheduler`，且权重和为 100、覆盖系统中全部 BFE 集群；
   - 子集群更新（PATCH）需携带 `name` 字段（当前校验对未填指针也生效）；

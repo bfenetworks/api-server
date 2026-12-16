@@ -35,12 +35,14 @@ func TestSubClusterLifecycle(t *testing.T) {
 	testutil.AssertDataFieldEquals(t, resp, "name", name)
 	testutil.AssertDataFieldEquals(t, resp, "instance_pool", pool)
 
-	// duplicate -> 555
+	// duplicate -> 555；回读零变更
 	resp = client.Post(t, "/open-api/v1/products/"+product+"/sub-clusters", map[string]interface{}{
 		"name":          name,
 		"instance_pool": pool,
 	})
 	testutil.AssertErrCode(t, resp, 555)
+	resp = client.Get(t, "/open-api/v1/products/"+product+"/sub-clusters/"+name)
+	testutil.AssertDataFieldEquals(t, resp, "description", "desc")
 
 	// pool not exist -> 422
 	resp = client.Post(t, "/open-api/v1/products/"+product+"/sub-clusters", map[string]interface{}{
@@ -96,4 +98,92 @@ func createProductPool(t *testing.T, product string) string {
 	})
 	testutil.AssertSuccess(t, resp)
 	return name
+}
+
+func TestSubClusterDeleteMounted(t *testing.T) {
+	product := testutil.UniqueName("product")
+	bfeCluster := testutil.UniqueName("bfe")
+	sub := testutil.UniqueName("sub")
+	cluster := testutil.UniqueName("cluster")
+
+	createProduct(t, product)
+	createBFECluster(t, product, bfeCluster)
+	pool := createProductPool(t, product)
+
+	resp := client.Post(t, "/open-api/v1/products/"+product+"/sub-clusters", map[string]interface{}{
+		"name":          sub,
+		"instance_pool": pool,
+	})
+	testutil.AssertSuccess(t, resp)
+
+	// 挂载到集群
+	resp = client.Post(t, "/open-api/v1/products/"+product+"/clusters", map[string]interface{}{
+		"name":        cluster,
+		"description": "mount test",
+		"scheduler": map[string]interface{}{
+			bfeCluster: map[string]int{sub: 100, "GSLB_BLACKHOLE": 0},
+		},
+		"basic": map[string]interface{}{
+			"connection": map[string]interface{}{
+				"max_idle_conn_per_rs":   0,
+				"cancel_on_client_close": false,
+			},
+			"retries": map[string]interface{}{
+				"max_retry_in_subcluster":    2,
+				"max_retry_cross_subcluster": 0,
+			},
+			"buffers": map[string]interface{}{
+				"req_write_buffer_size": 512,
+			},
+			"timeouts": map[string]interface{}{
+				"timeout_conn_serv":         50000,
+				"timeout_response_header":   50000,
+				"timeout_readbody_client":   30000,
+				"timeout_read_client_again": 30000,
+				"timeout_write_client":      60000,
+			},
+		},
+		"sticky_sessions": map[string]interface{}{
+			"session_sticky_type": "INSTANCE",
+			"hash_strategy":       "CLIENT_IP_ONLY",
+		},
+		"sub_clusters": []string{sub},
+		"passive_health_check": map[string]interface{}{
+			"interval":   1000,
+			"failnum":    10,
+			"host":       "news.example.com",
+			"uri":        "/index.html",
+			"statuscode": 200,
+		},
+	})
+	testutil.AssertSuccess(t, resp)
+
+	// 删除已挂载的子集群 -> 失败，且回读仍存在
+	resp = client.Delete(t, "/open-api/v1/products/"+product+"/sub-clusters/"+sub)
+	if resp.ErrNum == 200 {
+		t.Fatalf("want delete mounted sub cluster fail, got %s", resp)
+	}
+	resp = client.Get(t, "/open-api/v1/products/"+product+"/sub-clusters/"+sub)
+	testutil.AssertSuccess(t, resp)
+}
+
+func createBFECluster(t *testing.T, product, name string) {
+	t.Helper()
+	pool := testutil.UniqueName("BFE.pool")
+	resp := client.Post(t, "/open-api/v1/bfe-pools", map[string]interface{}{
+		"name": pool,
+		"instances": []map[string]interface{}{
+			{
+				"hostname": "hostname1", "ip": "10.70.29.3", "weight": 1,
+				"ports": map[string]int{"Default": 80},
+				"tags":  map[string]string{"tag1": "val1"},
+			},
+		},
+	})
+	testutil.AssertSuccess(t, resp)
+	resp = client.Post(t, "/open-api/v1/bfe-clusters", map[string]interface{}{
+		"name": name,
+		"pool": pool,
+	})
+	testutil.AssertSuccess(t, resp)
 }

@@ -15,6 +15,7 @@
 package cluster
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/bfenetworks/api-server/test/integration/testutil"
@@ -83,11 +84,13 @@ func TestClusterLifecycle(t *testing.T) {
 	resp = client.Post(t, "/open-api/v1/products/"+product+"/clusters", clusterCreateBody(name, bfeCluster, []string{sub1}))
 	testutil.AssertErrCode(t, resp, 555)
 
-	// sub cluster already mounted -> model error
+	// sub cluster already mounted -> model error；回读零变更
 	resp = client.Post(t, "/open-api/v1/products/"+product+"/clusters", clusterCreateBody(testutil.UniqueName("cluster"), bfeCluster, []string{sub1}))
 	if resp.ErrNum != 500 {
 		t.Fatalf("want ErrNum 500 for mounted sub cluster, got %s", resp)
 	}
+	resp = client.Get(t, "/open-api/v1/products/"+product+"/clusters")
+	testutil.AssertListLen(t, resp, 1)
 
 	// list
 	resp = client.Get(t, "/open-api/v1/products/"+product+"/clusters")
@@ -181,4 +184,32 @@ func createSubCluster(t *testing.T, product, pool, name string) {
 		"instance_pool": pool,
 	})
 	testutil.AssertSuccess(t, resp)
+}
+
+func TestClusterRejectedConfigNotLeaked(t *testing.T) {
+	product := testutil.UniqueName("product")
+	bfeCluster := testutil.UniqueName("bfe")
+	sub := testutil.UniqueName("sub")
+
+	createProduct(t, product)
+	createBFECluster(t, bfeCluster)
+	pool := createProductPool(t, product)
+	createSubCluster(t, product, pool, sub)
+
+	// 权重和不为100 -> 422
+	badCluster := testutil.UniqueName("cluster")
+	body := clusterCreateBody(badCluster, bfeCluster, []string{sub})
+	body["scheduler"] = map[string]interface{}{
+		bfeCluster: map[string]int{"GSLB_BLACKHOLE": 0},
+	}
+	resp := client.Post(t, "/open-api/v1/products/"+product+"/clusters", body)
+	testutil.AssertErrCode(t, resp, 422)
+
+	// 防泄漏：被拒绝的集群不得出现在 gslb 导出中
+	resp = client.Get(t, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster="+bfeCluster)
+	testutil.AssertSuccess(t, resp)
+	raw := string(resp.Data)
+	if strings.Contains(raw, badCluster) {
+		t.Fatalf("rejected cluster %s leaked into gslb export: %s", badCluster, raw)
+	}
 }
