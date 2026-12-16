@@ -24,8 +24,23 @@ test/integration/
     ├── route/          # 转发规则整体更新、表达式校验
     ├── certificate/    # 证书生命周期、默认证书唯一性
     ├── auth/           # 用户/SessionKey/Token 全生命周期
-    └── innerapi/       # server_data_conf/cluster_table/gslb/extra_files 导出
+    ├── innerapi/       # server_data_conf/cluster_table/gslb/extra_files 导出
+    └── schema/         # 接口契约 schema 校验
+        ├── openapi/    # OpenAPI v1 各资源返回结构（字段存在性/类型/枚举）
+        └── innerapi/   # InnerAPI 导出配置顶层结构
 ```
+
+## Schema 集成测试
+
+`tests/schema/` 按 `docs/zh_cn/open_api` 与 `docs/zh_cn/inner_api` 的定义严格校验接口返回结构：
+
+```bash
+go test -v -count=1 -timeout 600s ./tests/schema/...
+```
+
+- `schema/openapi/schema.go`：产品线、BFE集群、实例池、域名使用情况、子集群、集群（含 basic/sticky_sessions/passive_health_check 嵌套结构）、调度矩阵、转发规则、证书、用户/会话/Token 的 `ObjectSchema` 定义；
+- `schema/innerapi/schema.go`：`server_data_conf`（HostTable/RouteTable/ClusterConf）、`cluster_table.data`、`gslb.data`、`server_cert_conf` 的导出结构；
+- 通用校验器在 `testutil/schema.go`（`AssertSchema` / `AssertListSchema`，支持必填/可选字段、嵌套对象、数组元素、枚举）。
 
 ## 环境要求
 
