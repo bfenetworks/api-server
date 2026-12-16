@@ -27,7 +27,7 @@ import (
 // OneParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type OneParam struct {
-	CertName *string `uri:"cert_name" validate:"required,min=2"`
+	CertName *string `uri:"cert_name" validate:"required,certname"`
 }
 
 // OneData Request Param

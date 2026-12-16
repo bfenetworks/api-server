@@ -16,11 +16,11 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 |------|------|------|----------|------------|
-| `name` | string | 产品线名 | 必须全局唯一 | 必填；长度≥2字符；全局唯一；创建后不可修改 |
-| `description` | string | 产品线描述 | - | 可选 |
-| `mail_list` | []string | 产品线团队的邮箱的列表 | - | 可选 |
-| `phone_list` | []string | 值班电话的列表 | - | 可选 |
-| `contact_person_list` | []string | 接口人邮箱的列表 | - | 可选 |
+| `name` | string | 产品线名 | 必须全局唯一 | 必填；类型为 [ProductName](../README.md#6-产品线名称productname) |
+| `description` | string | 产品线描述 | - | 可选；类型为 [Description](../README.md#12-描述description) |
+| `mail_list` | []string | 产品线团队的邮箱的列表 | - | 可选；每个元素须为合法邮箱地址 |
+| `phone_list` | []string | 值班电话的列表 | - | 可选；每个元素建议为数字串（如手机号） |
+| `contact_person_list` | []string | 接口人邮箱的列表 | - | 可选；每个元素须为合法邮箱地址 |
 
 **约束**
 
@@ -43,11 +43,11 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| name | string | 产品线名 | Y | 必须全局唯一 | 必填；长度≥2字符；全局唯一 |
-| description | string | 产品线描述 | N | - | - |
-| mail_list | []string | 产品线团队的邮箱的列表 | N | - | - |
-| phone_list | []string | 值班电话的列表 | N | - | - |
-| contact_person_list | []string | 接口人邮箱的列表 | N | - | - |
+| name | string | 产品线名 | Y | 必须全局唯一 | 必填；类型为 [ProductName](../README.md#6-产品线名称productname) |
+| description | string | 产品线描述 | N | - | 可选；类型为 Description |
+| mail_list | []string | 产品线团队的邮箱的列表 | N | - | 每个元素须为合法邮箱地址 |
+| phone_list | []string | 值班电话的列表 | N | - | 每个元素建议为数字串（如手机号） |
+| contact_person_list | []string | 接口人邮箱的列表 | N | - | 每个元素须为合法邮箱地址 |
 
 **HTTP BODY参数示例**
 
@@ -102,8 +102,9 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| domain | string | 域名 | N | 按产品线下的域名过滤 | - |
-| cluster | string | 集群名 | N | 按产品线下的集群过滤；当domain查询参数不存在时生效 | - |
+| domain | string | 域名 | N | 按产品线下的域名过滤 | 可选；类型为 DomainName |
+| cluster | string | 集群名 | N | 按产品线下的集群过滤；当domain查询参数不存在时生效 | 可选；类型为 ClusterName |
+| cluster | string | 集群名 | N | 按产品线下的集群过滤；当domain查询参数不存在时生效 | 可选；类型为 [ClusterName](../README.md#5-集群名称clustername) |
 
 **执行逻辑**
 
@@ -155,7 +156,7 @@ Data为数组，元素字段同数据模型。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；长度≥2字符；必须引用已存在的产品线；不得为内置产品线（BFE） |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线；不得为内置产品线（BFE） |
 
 **执行逻辑**
 
@@ -185,16 +186,16 @@ Data为数组，元素字段同数据模型。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；长度≥2字符；必须引用已存在的产品线；不得为内置产品线（BFE） |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线；不得为内置产品线（BFE） |
 
 **输入参数（Body）**
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| description | string | 产品线描述 | N | - | - |
-| mail_list | []string | 产品线团队的邮箱的列表 | N | - | - |
-| phone_list | []string | 值班电话的列表 | N | - | - |
-| contact_person_list | []string | 接口人邮箱的列表 | N | - | - |
+| description | string | 产品线描述 | N | - | 可选；类型为 Description |
+| mail_list | []string | 产品线团队的邮箱的列表 | N | - | 每个元素须为合法邮箱地址 |
+| phone_list | []string | 值班电话的列表 | N | - | 每个元素建议为数字串（如手机号） |
+| contact_person_list | []string | 接口人邮箱的列表 | N | - | 每个元素须为合法邮箱地址 |
 
 **约束**
 
@@ -241,7 +242,7 @@ Data为数组，元素字段同数据模型。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；长度≥2字符；必须引用已存在的产品线；不得为内置产品线（BFE） |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线；不得为内置产品线（BFE） |
 
 **执行逻辑**
 

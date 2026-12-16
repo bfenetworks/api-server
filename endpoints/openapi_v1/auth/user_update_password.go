@@ -35,9 +35,9 @@ var UserUpdatePasswordEndpoint = &xreq.Endpoint{
 // UserUpdatePasswordParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type UserUpdatePasswordParam struct {
-	UserName    *string `uri:"user_name" validate:"required,min=1"`
+	UserName    *string `uri:"user_name" validate:"required,username"`
 	OldPassword string  `json:"old_password" validate:"omitempty"`
-	Password    *string `json:"password" validate:"required,min=6"`
+	Password    *string `json:"password" validate:"required,password"`
 }
 
 // AUTO GEN BY ctrl, MODIFY AS U NEED

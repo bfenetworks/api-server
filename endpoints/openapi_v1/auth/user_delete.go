@@ -25,7 +25,7 @@ import (
 // UserNameParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type UserNameParam struct {
-	UserName *string `uri:"user_name" validate:"required,min=1"`
+	UserName *string `uri:"user_name" validate:"required,username"`
 }
 
 // UserDeleteRoute route

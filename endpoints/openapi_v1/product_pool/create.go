@@ -74,6 +74,9 @@ func CreateAction(req *http.Request) (interface{}, error) {
 	if len(*param.Name) == len(product.Name)+1 {
 		return nil, xerror.WrapParamErrorWithMsg("Want Pool Name")
 	}
+	if !xreq.IsValidPoolNameSegment((*param.Name)[len(product.Name)+1:]) {
+		return nil, xerror.WrapParamErrorWithMsg("Pool Name %s Illegal", *param.Name)
+	}
 
 	oneData, err := CreateProcess(req, product, param)
 	if err != nil {

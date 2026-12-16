@@ -13,8 +13,8 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 |------|------|------|----------|------------|
-| `name` | string | BFE集群的名字 | 必须全局唯一 | 必填；长度≥1字符；全局唯一 |
-| `pool` | string | BFE集群关联的实例池的名字 | - | 必填；长度≥1字符 |
+| `name` | string | BFE集群的名字 | 必须全局唯一 | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername) |
+| `pool` | string | BFE集群关联的实例池的名字 | - | 必填；类型为 [PoolName](../README.md#7-实例池名称poolname)；必须引用已存在的BFE实例池 |
 
 ## 2. 接口清单
 
@@ -33,8 +33,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| name | string | BFE集群的名字 | Y | - | 必填；长度≥1字符；全局唯一 |
-| pool | string | BFE集群关联的实例池的名字 | Y | - | 必填；长度≥1字符 |
+| name | string | BFE集群的名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername) |
+| pool | string | BFE集群关联的实例池的名字 | Y | - | 必填；类型为 [PoolName](../README.md#7-实例池名称poolname)；必须引用已存在的BFE实例池 |
 
 **HTTP BODY参数示例**
 
@@ -113,7 +113,7 @@ Data为数组，元素字段同数据模型。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| name | string | BFE集群的名字 | Y | - | 必填；长度≥1字符；必须引用已存在的BFE集群 |
+| name | string | BFE集群的名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的BFE集群 |
 
 **执行逻辑**
 

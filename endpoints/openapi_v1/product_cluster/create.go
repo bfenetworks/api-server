@@ -32,7 +32,7 @@ type HealthCheckParam struct {
 	HealthcheckInterval   *int32  `json:"healthcheck_interval" validate:"required,min=1"`
 	HealthcheckFailnum    *int32  `json:"healthcheck_failnum" validate:"required,min=1"`
 	HealthcheckStatuscode *int32  `json:"healthcheck_statuscode" validate:"required,min=0"`
-	HealthcheckHost       *string `json:"healthcheck_host" validate:"required,min=1"`
+	HealthcheckHost       *string `json:"healthcheck_host" validate:"required,hostval"`
 	HealthcheckUri        *string `json:"healthcheck_uri" validate:"required,min=1,startswith=/"`
 }
 
@@ -41,14 +41,14 @@ type PassiveHealthCheckParam struct {
 	Interval   *int32  `json:"interval" validate:"required,min=1"`
 	Failnum    *int32  `json:"failnum" validate:"required,min=1"`
 	Statuscode *int32  `json:"statuscode" validate:"required,min=0"`
-	Host       *string `json:"host" validate:"required,min=1"`
+	Host       *string `json:"host" validate:"required,hostval"`
 	Uri        *string `json:"uri" validate:"required,min=1,startswith=/"`
 }
 
 // UpsertParam Request Param
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 type UpsertParam struct {
-	Name           *string              `json:"name" uri:"cluster_name"`
+	Name           *string              `json:"name" uri:"cluster_name" validate:"omitempty,cname"`
 	Description    *string              `json:"description"`
 	Basic          *BasicParam          `json:"basic"`
 	StickySessions *StickySessionsParam `json:"sticky_sessions"`

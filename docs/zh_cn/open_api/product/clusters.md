@@ -55,12 +55,12 @@
 
 | 字段 | 类型 | 必填 | 说明 | 合法性条件 |
 | - | - | - | - | - |
-| `name` | string | Y | 集群名 | 必填；非空；必须全局唯一；创建后不可修改 |
-| `description` | string | N | 集群描述信息 | - |
+| `name` | string | Y | 集群名 | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername) |
+| `description` | string | N | 集群描述信息 | 可选；类型为 [Description](../README.md#12-描述description) |
 | `basic` | object | Y | 基本参数 | 必填；类型见[Basic](#basic) |
 | `sticky_sessions` | object | Y | 会话保持 | 必填；类型见[StickySessions](#stickysessions) |
-| `sub_clusters` | []string | Y | 集群中挂载的子集群 | 必填；至少1个元素；子集群必须已就绪（ready=true）且未被其他集群挂载 |
-| `scheduler` | object | Y | 流量调度配置 | 必填；比例取值0-100；每个BFE集群的分流目标比例之和必须为100；具体说明见[内网调度](traffic.md) |
+| `sub_clusters` | []string | Y | 集群中挂载的子集群 | 必填；至少1个元素；元素类型为 [SubClusterName](../README.md#8-子集群名称subclustername)；子集群必须已就绪（ready=true）且未被其他集群挂载 |
+| `scheduler` | object | Y | 流量调度配置 | 必填；须覆盖系统中全部BFE集群；每个BFE集群的分流目标比例之和必须为100（见 [Weight](../README.md#13-调度权重weight)）；具体说明见[内网调度](traffic.md) |
 | `passive_health_check` | object | Y | 被动健康检查 | 必填；类型见[PassiveHealthCheck](#passivehealthcheck) |
 
 **Basic**
@@ -108,7 +108,7 @@
 | - | - | - | - | - |
 | `session_sticky_type` | string | Y | 会话保持的粒度 | `INSTANCE`（实例级会话保持）/`SUB_CLUSTER`（子集群级别会话保持） |
 | `hash_strategy` | string | Y | 会话保持策略 | `CLIENT_IP_ONLY`（根据client ip做会话保持）/`CLIENT_ID_ONLY`（根据请求中header做会话保持，默认值）/`CLIENT_ID_PREFERED`（优先基于特定header，如果请求中没有对应header，则使用client ip） |
-| `hash_header` | string | N | 指定CLIENT_ID使用的header | 当`hash_strategy`非`CLIENT_IP_ONLY`时必填；当使用cookie作为会话保持的哈希key时，数据格式为`Cookie:${key}` |
+| `hash_header` | string | N | 指定CLIENT_ID使用的header | 当`hash_strategy`非`CLIENT_IP_ONLY`时必填；非空时长度 2-255 字符；当使用cookie作为会话保持的哈希key时，数据格式为`Cookie:${key}` |
 
 **PassiveHealthCheck**
 
@@ -117,8 +117,8 @@
 | `schema` | string | N | 健康检查请求的协议 | - |
 | `interval` | int | Y | 连续健康检查的时间间隔 | 取值≥1；单位ms |
 | `failnum` | int | Y | 进入健康检查的失败次数阈值：连续转发失败多次后，BFE进入健康检查状态，对下游RS发起探活 | 取值≥1 |
-| `host` | string | Y | 健康检查请求的域名 | 必填；长度≥1字符 |
-| `uri` | string | Y | 健康检查请求的URI | 必填；长度≥1字符；必须以`/`开头 |
+| `host` | string | Y | 健康检查请求的域名 | 必填；合法域名或IP地址；长度 1-255 字符 |
+| `uri` | string | Y | 健康检查请求的URI | 必填；长度 1-255 字符；必须以`/`开头 |
 | `statuscode` | int | Y | 期望的健康检查返回码 | 取值≥0；如果需要忽略返回码，此处可以填0 |
 
 **约束**
@@ -144,7 +144,7 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **输入参数（Body）**
 
@@ -226,7 +226,7 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 
@@ -252,8 +252,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **执行逻辑**
 
@@ -279,8 +279,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **输入参数（Body）**
 
@@ -356,14 +356,14 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **输入参数（Body）**
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| sub_clusters | []string | 子集群名字列表 | Y | - | 必填；至少1个元素；子集群必须已就绪（ready=true）且未被其他集群挂载 |
+| sub_clusters | []string | 子集群名字列表 | Y | - | 必填；至少1个元素；元素类型为 [SubClusterName](../README.md#8-子集群名称subclustername)；子集群必须已就绪（ready=true）且未被其他集群挂载 |
 
 **HTTP BODY参数示例**
 
@@ -407,8 +407,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **执行逻辑**
 
@@ -435,8 +435,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **执行逻辑**
 

@@ -19,14 +19,14 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 |------|------|------|----------|------------|
-| `cert_name` | string | 证书名 | 必须全局唯一 | 必填；长度≥2字符；全局唯一；创建后不可修改 |
-| `description` | string | 证书描述 | - | 必填；长度≥2字符 |
+| `cert_name` | string | 证书名 | 必须全局唯一 | 必填；类型为 [CertName](../README.md#4-证书名称certname)；创建后不可修改 |
+| `description` | string | 证书描述 | - | 必填；类型为 [Description](../README.md#12-描述description) |
 | `is_default` | bool | 是否是默认证书 | 全局必须有且只有一个默认证书 | 必填；全局必须有且只有一个默认证书 |
-| `cert_file_name` | string | 主证书文件名 | - | 必填；长度≥2字符 |
-| `cert_file_content` | string | 主证书文件内容 | - | 必填；长度≥2字符；返回时不包含 |
-| `key_file_name` | string | 主证书Key名 | - | 必填；长度≥2字符 |
-| `key_file_content` | string | 主证书Key文件内容 | - | 必填；长度≥2字符；返回时不包含 |
-| `expired_date` | string | 主证书过期时间 | 如`2021-08-23 16:02:31` | 必填；长度≥2字符 |
+| `cert_file_name` | string | 主证书文件名 | - | 必填；长度 2-255 字符；不能与已有证书/密钥文件名重复 |
+| `cert_file_content` | string | 主证书文件内容 | - | 必填；须为合法 PEM 格式 X.509 证书；须与 `key_file_content` 匹配；返回时不包含 |
+| `key_file_name` | string | 主证书Key名 | - | 必填；长度 2-255 字符；不能与已有证书/密钥文件名重复 |
+| `key_file_content` | string | 主证书Key文件内容 | - | 必填；须为合法 PEM 格式私钥；须与 `cert_file_content` 匹配；返回时不包含 |
+| `expired_date` | string | 主证书过期时间 | 如`2021-08-23 16:02:31` | 必填；格式 `YYYY-MM-DD HH:MM:SS` |
 
 **约束**
 
@@ -160,7 +160,7 @@ Data为数组，元素字段同2.1创建证书返回数据。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| cert_name | string | 证书名称 | Y | - | 必填；长度≥2字符；必须引用已存在的证书 |
+| cert_name | string | 证书名称 | Y | - | 必填；类型为 [CertName](../README.md#4-证书名称certname)；必须引用已存在的证书 |
 
 **约束**
 
@@ -196,7 +196,7 @@ Data为数组，元素字段同2.1创建证书返回数据。
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| cert_name | string | 证书名称 | Y | - | 必填；长度≥2字符；必须引用已存在的证书 |
+| cert_name | string | 证书名称 | Y | - | 必填；类型为 [CertName](../README.md#4-证书名称certname)；必须引用已存在的证书 |
 
 **约束**
 

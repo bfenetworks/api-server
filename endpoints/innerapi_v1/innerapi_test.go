@@ -106,7 +106,10 @@ func (fakeSubClusterStorager) UpdateSubCluster(ctx context.Context, one *icluste
 type fakeBFEClusterStorager struct{}
 
 func (fakeBFEClusterStorager) FetchBFEClusters(ctx context.Context, param *ibasic.BFEClusterFilter) ([]*ibasic.BFECluster, error) {
-	return nil, nil
+	if param != nil && param.Name != nil && *param.Name != "bfe-cluster1.sk" {
+		return nil, nil
+	}
+	return []*ibasic.BFECluster{{ID: 1, Name: "bfe-cluster1.sk", Pool: "BFE.pool1"}}, nil
 }
 func (fakeBFEClusterStorager) CreateBFECluster(ctx context.Context, param *ibasic.BFEClusterParam) error {
 	return nil
@@ -339,6 +342,12 @@ func doJSONRequest(t *testing.T, method, path string) (int, apiResponse) {
 }
 
 func TestClusterTableExportAndIncrementalSync(t *testing.T) {
+	// invalid version format -> 422
+	_, ar := doJSONRequest(t, http.MethodGet, "/inner-api/v1/configs/gslb_data/cluster_table?version=abc")
+	if ar.ErrNum != 422 {
+		t.Fatalf("want ErrNum 422 for illegal version, got %+v", ar)
+	}
+
 	code, ar := doJSONRequest(t, http.MethodGet, "/inner-api/v1/configs/gslb_data/cluster_table")
 	if code != http.StatusOK || ar.ErrNum != 200 {
 		t.Fatalf("export want 200, got %d, %+v", code, ar)
@@ -373,7 +382,19 @@ func TestGSLBExport(t *testing.T) {
 		t.Fatalf("want ErrNum 422, got %+v", ar)
 	}
 
-	// unknown bfe_cluster -> 422 (scheduler has no such BFE cluster)
+	// invalid bfe_cluster format -> 422
+	_, ar = doJSONRequest(t, http.MethodGet, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster=bad%20name")
+	if ar.ErrNum != 422 {
+		t.Fatalf("want ErrNum 422 for illegal bfe_cluster, got %+v", ar)
+	}
+
+	// invalid version format -> 422
+	_, ar = doJSONRequest(t, http.MethodGet, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster=bfe-cluster1.sk&version=abc")
+	if ar.ErrNum != 422 {
+		t.Fatalf("want ErrNum 422 for illegal version, got %+v", ar)
+	}
+
+	// unknown bfe_cluster -> 422 (not exist)
 	_, ar = doJSONRequest(t, http.MethodGet, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster=unknown.sk")
 	if ar.ErrNum != 422 {
 		t.Fatalf("want ErrNum 422 for unknown bfe cluster, got %+v", ar)

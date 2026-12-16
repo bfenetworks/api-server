@@ -92,3 +92,28 @@ func createProduct(t *testing.T, name string) {
 	})
 	testutil.AssertSuccess(t, resp)
 }
+
+func TestDomainNameValidation(t *testing.T) {
+	product := testutil.UniqueName("product")
+	createProduct(t, product)
+
+	for _, tt := range []struct {
+		name     string
+		domain   string
+		wantCode int
+	}{
+		{"非法标签-首字符为连字符", "-bad.example.com", 422},
+		{"非法标签-尾字符为连字符", "bad-.example.com", 422},
+		{"空标签", "bad..example.com", 422},
+		{"二级通配非法", "*.*.example.com", 422},
+		{"正常域名", testutil.UniqueName("www") + ".example.com", 200},
+		{"正常泛域名", "*." + testutil.UniqueName("wc") + ".example.com", 200},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			resp := client.Post(t, "/open-api/v1/products/"+product+"/domains", map[string]interface{}{
+				"name": tt.domain,
+			})
+			testutil.AssertErrCode(t, resp, tt.wantCode)
+		})
+	}
+}

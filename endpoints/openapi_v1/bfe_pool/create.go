@@ -52,6 +52,9 @@ func CreateAction(req *http.Request) (interface{}, error) {
 	if len(*param.Name) == len(ibasic.BuildinProduct.Name)+1 {
 		return nil, xerror.WrapParamErrorWithMsg("Want Pool Name")
 	}
+	if !xreq.IsValidPoolNameSegment((*param.Name)[len(ibasic.BuildinProduct.Name)+1:]) {
+		return nil, xerror.WrapParamErrorWithMsg("Pool Name %s Illegal", *param.Name)
+	}
 
 	oneData, err := container.PoolManager.CreateBFEPool(req.Context(), &icluster_conf.PoolParam{
 		Name:      param.Name,

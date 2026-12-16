@@ -100,10 +100,10 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 用户名 | Y | - | 必填；长度≥1字符；全局唯一 |
-| password | string | 用户密码 | Y | 当type为normal时必填 | type为normal时必填 |
+| user_name | string | 用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；创建时不能为保留名（admin/root/system） |
+| password | string | 用户密码 | Y | 当type为normal时必填 | type为normal时必填；类型为 [Password](../README.md#2-用户密码password) |
 | is_admin | bool | 是否是系统管理员 | Y | 如果是，就是有System的权限，不然就是Product的权限 | - |
-| type | string | 用户类型 | N | 默认normal | 取值`jwt`/`normal`；默认`normal` |
+| type | string | 用户类型 | N | 默认normal | 取值`jwt`/`normal`；默认`normal`；为`jwt`时密码非必填 |
 
 **HTTP BODY参数示例**
 
@@ -141,7 +141,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 待删除的用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在 |
+| user_name | string | 待删除的用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在 |
 
 **执行逻辑**
 
@@ -168,14 +168,14 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 待修改密码的用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在 |
+| user_name | string | 待修改密码的用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在 |
 
 **输入参数（Body）**
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| old_password | string | 旧的用户密码 | N | 当被修改的用户为当前登录用户时必填 | 可选；当被修改的用户为当前登录用户时必填 |
-| password | string | 用户新密码 | Y | - | 必填；长度≥6字符 |
+| old_password | string | 旧的用户密码 | N | 当被修改的用户为当前登录用户时必填 | 可选；与被修改用户当前密码一致 |
+| password | string | 用户新密码 | Y | - | 必填；类型为 [Password](../README.md#2-用户密码password) |
 
 **HTTP BODY参数示例**
 
@@ -258,7 +258,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在；仅支持normal类型用户 |
+| user_name | string | 用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在；仅支持normal类型用户 |
 
 **执行逻辑**
 
@@ -303,7 +303,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 待修改权限的用户的用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在 |
+| user_name | string | 待修改权限的用户的用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在 |
 
 **输入参数（Body）**
 
@@ -344,8 +344,8 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在；仅支持normal类型用户 |
-| product_name | string | 产品线名 | Y | - | 必填；必须引用已存在的产品线 |
+| user_name | string | 用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在；仅支持normal类型用户 |
+| product_name | string | 产品线名 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 
@@ -372,8 +372,8 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在；仅支持normal类型用户 |
-| product_name | string | 产品线名 | Y | - | 必填；必须引用已存在的产品线 |
+| user_name | string | 用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在；仅支持normal类型用户 |
+| product_name | string | 产品线名 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 
@@ -400,13 +400,13 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **输入参数（Query）**
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| type | string | 用户类型 | N | - | 取值`jwt`/`normal` |
+| type | string | 用户类型 | N | - | 取值`jwt`/`normal`（仅统计该类型用户） |
 
 **执行逻辑**
 
@@ -450,8 +450,8 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| user_name | string | 用户名 | Y | - | 必填；长度≥1字符；对应用户必须存在，密码必须正确 |
-| password | string | 用户密码 | Y | - | 必填；长度≥1字符 |
+| user_name | string | 用户名 | Y | - | 必填；类型为 [UserName](../README.md#1-用户名username)；对应用户必须存在，密码必须正确 |
+| password | string | 用户密码 | Y | - | 必填；与当前密码一致 |
 
 **HTTP BODY参数示例**
 
@@ -505,7 +505,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| session_key | string | 待删除的session key | Y | - | 必填；长度≥1字符 |
+| session_key | string | 待删除的session key | Y | - | 必填；必须引用未过期的Session Key |
 
 **执行逻辑**
 
@@ -533,9 +533,9 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| name | string | token名字 | Y | 必须全局唯一 | 必填；长度≥1字符；全局唯一 |
+| name | string | token名字 | Y | 必须全局唯一 | 必填；类型为 [TokenName](../README.md#3-token-名称tokenname) |
 | scope | string | scope | Y | 只能指定一个scope | 取值`System`/`Product`/`Support` |
-| product_name | string | 产品线名 | N | 如果scope为Product，必须且只能绑定一个产品线 | scope为Product时必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名 | N | 如果scope为Product，必须且只能绑定一个产品线 | scope为Product时必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **HTTP BODY参数示例**
 
@@ -586,7 +586,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| token_name | string | 待删除的token name | Y | - | 必填；长度≥1字符；对应token必须存在 |
+| token_name | string | 待删除的token name | Y | - | 必填；类型为 [TokenName](../README.md#3-token-名称tokenname)；对应token必须存在 |
 
 **执行逻辑**
 
@@ -613,7 +613,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| token_name | string | token name | Y | - | 必填；长度≥1字符；对应token必须存在 |
+| token_name | string | token name | Y | - | 必填；类型为 [TokenName](../README.md#3-token-名称tokenname)；对应token必须存在 |
 
 **执行逻辑**
 
@@ -700,7 +700,7 @@ API请求时需将凭证放入Header的`Authorization`头中，当前有如下�
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 

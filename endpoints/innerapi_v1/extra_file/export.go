@@ -54,5 +54,23 @@ var _ xreq.Handler = ExportExtraFileAction
 // ExportExtraFileAction action
 // AUTO GEN BY ctrl, MODIFY AS U NEED
 func ExportExtraFileAction(req *http.Request) (interface{}, error) {
-	return ExportExtraFileActionProcess(req, strings.SplitN(req.URL.Path, "extra_files/", 2)[1])
+	fileName := strings.SplitN(req.URL.Path, "extra_files/", 2)[1]
+	if err := validateExtraFileName(fileName); err != nil {
+		return nil, err
+	}
+
+	return ExportExtraFileActionProcess(req, fileName)
+}
+
+// validateExtraFileName 附加配置文件名校验：非空，1-255字符，
+// 不得包含 .. 与路径分隔符（防止目录穿越）
+func validateExtraFileName(fileName string) error {
+	if fileName == "" || len(fileName) > 255 {
+		return xerror.WrapParamErrorWithMsg("Illegal File Name %s", fileName)
+	}
+	if strings.Contains(fileName, "..") || strings.ContainsAny(fileName, `/\`) {
+		return xerror.WrapParamErrorWithMsg("Illegal File Name %s", fileName)
+	}
+
+	return nil
 }

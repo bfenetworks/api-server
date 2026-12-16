@@ -25,18 +25,18 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 | - | - | - | - | - |
-| `name` | string | 实例池的完整名字 | 格式为`{product_name}.{instance_pool_name}` | 必填；长度≥2字符；必须以`{product_name}.`为前缀，且前缀后须含实例池名 |
+| `name` | string | 实例池的完整名字 | 格式为`{product_name}.{instance_pool_name}` | 必填；类型为 [PoolName](../README.md#7-实例池名称poolname)；前缀必须与URL中`product_name`一致 |
 | `instances` | []object | 实例列表 | - | 必填；至少1个元素；元素类型见下表 |
 
 `instances`元素结构：
 
 | 字段 | 类型 | 必填 | 说明 | 合法性条件 |
 | - | - | - | - | - |
-| `hostname` | string | Y | 实例所在的主机名；没有主机名时可填写主机的IP地址 | 必填；长度≥2字符 |
-| `ip` | string | Y | 实例的IP地址 | 必填；必须为合法IP地址 |
-| `weight` | int | Y | 实例的权重 | 必填；取值范围[0,100] |
-| `ports` | map[string]int | Y | 实例上的端口，每个端口有一个名字 | 必填；至少1个端口；每个实例必须有名为`Default`的默认端口 |
-| `tags` | map[string]string | Y | 实例上的标签，每个标签是一个key/value对，value必须是字符串 | 必填；至少1个标签 |
+| `hostname` | string | Y | 实例所在的主机名；没有主机名时可填写主机的IP地址 | 必填；类型为 [Hostname](../README.md#10-主机名hostname) |
+| `ip` | string | Y | 实例的IP地址 | 必填；类型为 [IP Address](../README.md#11-ip-地址ip-address) |
+| `weight` | int | Y | 实例的权重 | 必填；取值范围 0-100 的整数 |
+| `ports` | map[string]int | Y | 实例上的端口，每个端口有一个名字 | 必填；至少1个端口；每个端口为 1-65535 的整数；端口名仅允许字母、数字、`_`、`-`；每个实例必须有名为`Default`的默认端口 |
+| `tags` | map[string]string | Y | 实例上的标签，每个标签是一个key/value对，value必须是字符串 | 必填；至少1个标签；key/value 为可见字符串，不含控制字符 |
 
 **约束**
 
@@ -61,7 +61,7 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **输入参数（Body）**
 
@@ -138,7 +138,7 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 
@@ -177,8 +177,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
-| instance_pool_name | string | 实例池名字 | Y | - | 必填；长度≥2字符；必须引用已存在的实例池 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| instance_pool_name | string | 实例池名字 | Y | - | 必填；类型为 [PoolName](../README.md#7-实例池名称poolname)；必须引用已存在的实例池 |
 
 **执行逻辑**
 
@@ -208,8 +208,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
-| instance_pool_name | string | 实例池名字 | Y | - | 必填；长度≥2字符；必须引用已存在的实例池 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| instance_pool_name | string | 实例池名字 | Y | - | 必填；类型为 [PoolName](../README.md#7-实例池名称poolname)；必须引用已存在的实例池 |
 
 **输入参数（Body）**
 
@@ -253,8 +253,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
-| instance_pool_name | string | 实例池名字 | Y | 如果实例池被使用，将删除失败 | 必填；长度≥2字符；必须引用已存在的实例池 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| instance_pool_name | string | 实例池名字 | Y | 如果实例池被使用，将删除失败 | 必填；类型为 [PoolName](../README.md#7-实例池名称poolname)；必须引用已存在的实例池 |
 
 **执行逻辑**
 

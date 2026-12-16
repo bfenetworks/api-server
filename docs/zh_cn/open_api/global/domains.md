@@ -12,7 +12,7 @@
 
 | 字段 | 类型 | 说明 | 可能取值 | 合法性条件 |
 |------|------|------|----------|------------|
-| `name` | string | 域名 | 一个产品线内域名唯一 | 必填；长度≥2字符；一个产品线内唯一 |
+| `name` | string | 域名 | 一个产品线内域名唯一 | 必填；类型为 [DomainName](../README.md#9-域名domainname) |
 
 ## 2. 接口清单
 
@@ -31,13 +31,13 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **输入参数（Body）**
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| name | string | 添加的域名 | Y | - | 必填；长度≥2字符；一个产品线内唯一 |
+| name | string | 添加的域名 | Y | - | 必填；类型为 [DomainName](../README.md#9-域名domainname) |
 
 **HTTP BODY参数示例**
 
@@ -84,7 +84,7 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 
@@ -123,8 +123,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
-| domain_name | string | 待删除的域名 | Y | - | 必填；长度≥2字符；必须引用已存在的域名 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| domain_name | string | 待删除的域名 | Y | - | 必填；类型为 [DomainName](../README.md#9-域名domainname)；必须引用已存在的域名 |
 
 **执行逻辑**
 
@@ -155,8 +155,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
-| domain_name | string | 待查询的域名 | Y | - | 必填；必须引用已存在的域名 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| domain_name | string | 待查询的域名 | Y | - | 必填；类型为 [DomainName](../README.md#9-域名domainname)；必须引用已存在的域名 |
 
 **执行逻辑**
 

@@ -50,9 +50,10 @@ Inner API 供 BFE 数据面模块（如 Conf Agent）从控制面拉取配置数
 
 **版本号规则**
 
-- 版本号为14位时间戳字符串，格式`YYYYMMDDHHMMSS`，例如`20211201120000`
+- 版本号为14位时间戳字符串，格式`YYYYMMDDHHMMSS`（如 `20211201120000`）；传入时须为该格式
 - 控制面对导出内容计算签名，内容未变化时复用上次导出的版本号；内容变化时生成新的版本号
 - 每个配置主题（route_rule、cluster_table、gslb.{bfe_cluster}、certificate）独立维护版本号
+- `version`与服务端当前版本一致时不返回`Data`；不一致或未传时按全量配置返回（服务端不做版本号存在性校验）
 
 **请求示例**
 
@@ -60,5 +61,15 @@ Inner API 供 BFE 数据面模块（如 Conf Agent）从控制面拉取配置数
 curl -X GET "http://api-server:port/inner-api/v1/configs/tls_conf/server_data_conf?version=00010101000000" \
   -H "Authorization: Token TOKEN_STRING"
 ```
+
+## 4. 公共参数类型
+
+InnerAPI 参数类型复用 [OpenAPI 公共参数类型定义](../open_api/README.md#公共参数类型)：
+
+| 参数 | 类型 | 说明 |
+| - | - | - |
+| version | string | 导出配置版本号，格式`YYYYMMDDHHMMSS`，规则见上节 |
+| bfe_cluster | [ClusterName](../open_api/README.md#5-集群名称clustername) | BFE集群名，仅 `/configs/gslb_data/gslb` 使用 |
+| file_name | string | 附加配置文件名，仅 `/configs/extra_files/{file_name}` 使用：非空，长度 1-255 字符，不得包含 `..` 与路径分隔符（`/`、`\`），必须引用已存在的附加配置文件 |
 
 ---

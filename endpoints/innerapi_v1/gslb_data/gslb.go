@@ -17,6 +17,7 @@ package gslb_data
 import (
 	"net/http"
 
+	"github.com/bfenetworks/api-server/lib/xerror"
 	"github.com/bfenetworks/api-server/lib/xreq"
 	"github.com/bfenetworks/api-server/model/iauth"
 	"github.com/bfenetworks/api-server/model/icluster_conf"
@@ -25,7 +26,7 @@ import (
 
 type GSLBExportParam struct {
 	Version    string `form:"version"`
-	BFECluster string `form:"bfe_cluster" validate:"required,min=1"`
+	BFECluster string `form:"bfe_cluster" validate:"required,cname"`
 }
 
 // AUTO GEN BY ctrl, MODIFY AS U NEED
@@ -34,6 +35,10 @@ func NewGSLBExportFromReq(req *http.Request) (*GSLBExportParam, error) {
 	err := xreq.BindForm(req, param)
 	if err != nil {
 		return nil, err
+	}
+
+	if param.Version != "" && !xreq.IsValidExportVersion(param.Version) {
+		return nil, xerror.WrapParamErrorWithMsg("Illegal Version %s, Want YYYYMMDDHHMMSS", param.Version)
 	}
 
 	return param, err

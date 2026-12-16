@@ -42,7 +42,11 @@ func TestServerDataConfExport(t *testing.T) {
 func TestClusterTableExportAndIncrementalSync(t *testing.T) {
 	seedClusterChain(t)
 
-	resp := client.Get(t, "/inner-api/v1/configs/gslb_data/cluster_table")
+	// invalid version format -> 422
+	resp := client.Get(t, "/inner-api/v1/configs/gslb_data/cluster_table?version=abc")
+	testutil.AssertErrCode(t, resp, 422)
+
+	resp = client.Get(t, "/inner-api/v1/configs/gslb_data/cluster_table")
 	testutil.AssertSuccess(t, resp)
 
 	var data map[string]interface{}
@@ -70,6 +74,14 @@ func TestGSLBExport(t *testing.T) {
 
 	// missing bfe_cluster -> 422
 	resp := client.Get(t, "/inner-api/v1/configs/gslb_data/gslb")
+	testutil.AssertErrCode(t, resp, 422)
+
+	// illegal bfe_cluster charset -> 422
+	resp = client.Get(t, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster=bad%20name")
+	testutil.AssertErrCode(t, resp, 422)
+
+	// invalid version format -> 422
+	resp = client.Get(t, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster="+bfeCluster+"&version=2021")
 	testutil.AssertErrCode(t, resp, 422)
 
 	resp = client.Get(t, "/inner-api/v1/configs/gslb_data/gslb?bfe_cluster="+bfeCluster)
@@ -112,6 +124,12 @@ func TestExtraFilesExport(t *testing.T) {
 	}
 	if !bytes.Equal(body, []byte(content)) {
 		t.Fatalf("want raw content, got %s", body)
+	}
+
+	// file name with backslash -> 422
+	status, _, _ = client.GetRaw(t, "/inner-api/v1/configs/extra_files/a%5cb")
+	if status != 422 {
+		t.Fatalf("want 422 for file name with backslash, got %d", status)
 	}
 
 	// missing file -> 404

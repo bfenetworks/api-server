@@ -83,19 +83,19 @@ BFE的转发规则分为两张表：
 
 | 字段 | 类型 | 必填 | 说明 | 合法性条件 |
 | - | - | - | - | - |
-| `host_names` | []string | N | 域名列表 | 可选；支持泛域名匹配，如`*.abc.com` |
-| `paths` | []string | N | 路径列表 | 可选；支持前缀匹配，如`/path1*` |
-| `cluster_name` | string | Y | 目标集群 | 必填；非空；取值为`GO_TO_ADVANCED_RULES`或已就绪的集群名 |
-| `description` | string | N | 描述 | - |
+| `host_names` | []string | N | 域名列表 | 可选；元素类型为 [DomainName](../README.md#9-域名domainname)；支持泛域名匹配（单级通配，如`*.abc.com`） |
+| `paths` | []string | N | 路径列表 | 可选；每个元素以`/`开头；支持前缀匹配（后缀`*`，如`/path1*`） |
+| `cluster_name` | string | Y | 目标集群 | 必填；取值为`GO_TO_ADVANCED_RULES`（跳转高级转发表）或类型为 [ClusterName](../README.md#5-集群名称clustername) 的已就绪集群名 |
+| `description` | string | N | 描述 | 可选；类型为 Description |
 
 **高级转发规则（AdvanceRouteRule）**
 
 | 字段 | 类型 | 必填 | 说明 | 合法性条件 |
 | - | - | - | - | - |
-| `name` | string | N | 规则名字 | - |
-| `description` | string | N | 描述 | - |
-| `expression` | string | Y | 条件表达式 | 必填；非空；须为合法的BFE条件表达式 |
-| `cluster_name` | string | Y | 目标集群 | 必填；非空；必须引用已就绪的集群 |
+| `name` | string | N | 规则名字 | 可选；非空时长度 1-255 字符；同一产品线内唯一 |
+| `description` | string | N | 描述 | 可选；类型为 Description |
+| `expression` | string | Y | 条件表达式 | 必填；长度 1-4096 字符；须为可编译的BFE条件表达式（可用`/expression/verify`预校验） |
+| `cluster_name` | string | Y | 目标集群 | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已就绪的集群 |
 
 **约束**
 
@@ -118,7 +118,7 @@ BFE的转发规则分为两张表：
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **输入参数（Body）**
 
@@ -220,7 +220,7 @@ BFE的转发规则分为两张表：
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名字 | Y | - | 必填；必须引用已存在的产品线 |
+| product_name | string | 产品线名字 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
 
 **执行逻辑**
 
@@ -250,7 +250,7 @@ BFE的转发规则分为两张表：
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| expression | string | 条件表达式 | Y | - | 必填；非空；须为合法的BFE条件表达式 |
+| expression | string | 条件表达式 | Y | - | 必填；长度 1-4096 字符；须为可编译的BFE条件表达式 |
 
 **HTTP BODY参数示例**
 

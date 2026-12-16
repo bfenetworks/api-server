@@ -54,8 +54,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；长度≥2字符；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **执行逻辑**
 
@@ -105,8 +105,8 @@
 
 | 参数名 | 类型 | 参数含义 | 必填 | 补充描述 | 合法性条件 |
 | - | - | - | - | - | - |
-| product_name | string | 产品线名称 | Y | - | 必填；必须引用已存在的产品线 |
-| cluster_name | string | 集群名字 | Y | - | 必填；长度≥2字符；必须引用已存在的集群 |
+| product_name | string | 产品线名称 | Y | - | 必填；类型为 [ProductName](../README.md#6-产品线名称productname)；必须引用已存在的产品线 |
+| cluster_name | string | 集群名字 | Y | - | 必填；类型为 [ClusterName](../README.md#5-集群名称clustername)；必须引用已存在的集群 |
 
 **输入参数（Body）**
 
